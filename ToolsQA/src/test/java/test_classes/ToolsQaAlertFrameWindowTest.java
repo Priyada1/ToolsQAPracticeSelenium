@@ -31,7 +31,9 @@ public class ToolsQaAlertFrameWindowTest extends BaseClass {
     }
 
 
-    @Test(invocationCount = 1,enabled = true,invocationTimeOut = 10000)
+    // Do not add timeOut or invocationTimeOut here: TestNG then runs the method in a new thread,
+    // and getDriver() returns null there because DriverManager keeps one driver per thread
+    @Test
     public void validateAlerts(){
         System.out.println("Alerts test started ");
         alertsFramesWindowPage = new AlertsFramesWindowPage(getDriver());

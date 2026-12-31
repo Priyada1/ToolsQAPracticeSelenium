@@ -6,8 +6,8 @@ import org.example.page_object.ToolQALoginPage;
 import org.example.page_object.ToolsQAProfilePage;
 import org.example.utilities.ReadConfig;
 import org.testng.Assert;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.BeforeClass;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 public class ToolQALoginPageTest extends BaseClass {
@@ -17,8 +17,9 @@ String password;
 ToolQALoginPage loginPage;
 ToolsQAProfilePage profilePage;
 BookStorePage bookStorePage;
-    @BeforeClass
-    public void setUPClass() {
+    // Before each method, so a retry also starts with a new browser on the login page
+    @BeforeMethod
+    public void setUpMethod() {
         ReadConfig readConfig = new ReadConfig();
         userName = readConfig.getUserName();
         password = readConfig.getPassword();
@@ -56,8 +57,8 @@ BookStorePage bookStorePage;
 
 
 
-    @AfterClass(alwaysRun = true)
-    public void tearDownClass() {
+    @AfterMethod(alwaysRun = true)
+    public void tearDownMethod() {
         tearDown();
     }
 }

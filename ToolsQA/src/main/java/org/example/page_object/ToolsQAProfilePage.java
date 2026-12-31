@@ -1,5 +1,7 @@
 package org.example.page_object;
 
+import org.openqa.selenium.ElementClickInterceptedException;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -57,7 +59,14 @@ public class ToolsQAProfilePage {
 
     public void clickOnBookStore(){
         wait.until(ExpectedConditions.elementToBeClickable(this.bookStore));
-        bookStore.click();
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+        js.executeScript("arguments[0].scrollIntoView({block:'center'});", bookStore);
+        try {
+            bookStore.click();
+        } catch (ElementClickInterceptedException e) {
+            // The advertisement at the bottom of the page can cover the menu
+            js.executeScript("arguments[0].click();", bookStore);
+        }
     }
 
 
