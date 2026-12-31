@@ -5,8 +5,9 @@ import org.example.page_object.BookStorePage;
 import org.example.page_object.ToolQALoginPage;
 import org.example.page_object.ToolsQAProfilePage;
 import org.example.utilities.ReadConfig;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.BeforeClass;
+import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 public class ToolQALoginPageTest extends BaseClass {
@@ -16,8 +17,9 @@ String password;
 ToolQALoginPage loginPage;
 ToolsQAProfilePage profilePage;
 BookStorePage bookStorePage;
-    @BeforeClass
-    public void setUPClass() {
+    // Before each method, so a retry also starts with a new browser on the login page
+    @BeforeMethod
+    public void setUpMethod() {
         ReadConfig readConfig = new ReadConfig();
         userName = readConfig.getUserName();
         password = readConfig.getPassword();
@@ -26,23 +28,24 @@ BookStorePage bookStorePage;
     }
 
     @Test
-    public void loginTest() throws InterruptedException {
-         Thread.sleep(2000);
-        loginPage = new ToolQALoginPage(driver);
-        loginPage.validateLoginPage();
-        loginPage.validateLoginPageWelcome();
+    public void loginTest() {
+        loginPage = new ToolQALoginPage(getDriver());
+        Assert.assertEquals(loginPage.getLoginHeading(), "Login");
+        Assert.assertEquals(loginPage.getWelcomeText(), "Welcome,");
+        Assert.assertEquals(loginPage.getLoginSubHeading(), "Login in Book Store");
         loginPage.enterUsername(userName);
         loginPage.enterPassword(password);
         loginPage.clickLoginBtn();
+        loginPage.waitUntilLoggedIn();
 
-        Thread.sleep(3000);
-        profilePage = new ToolsQAProfilePage(driver);
-        profilePage.validateProfileText();
-        profilePage.validateLoggedInUserDetails(userName);
+        profilePage = new ToolsQAProfilePage(getDriver());
+        Assert.assertEquals(profilePage.getLoggedInUserName(), userName);
+        Assert.assertTrue(profilePage.isUserNameLabelDisplayed(), "User name label is not displayed");
+        Assert.assertTrue(profilePage.isProfileMenuDisplayed(), "Profile menu is not displayed");
         profilePage.clickOnBookStore();
 
-        bookStorePage = new BookStorePage(driver);
-        bookStorePage.validateBookStorePage();
+        bookStorePage = new BookStorePage(getDriver());
+        Assert.assertEquals(bookStorePage.getBookStoreMenuText(), "Book Store");
        // bookStorePage.clickBookStore();
         bookStorePage.searchBookInsideBookStore("JavaScript");
         bookStorePage.validateBrokenLinkForBook();
@@ -54,8 +57,8 @@ BookStorePage bookStorePage;
 
 
 
-    @AfterClass
-    public void tearDownClass() {
+    @AfterMethod(alwaysRun = true)
+    public void tearDownMethod() {
         tearDown();
     }
 }

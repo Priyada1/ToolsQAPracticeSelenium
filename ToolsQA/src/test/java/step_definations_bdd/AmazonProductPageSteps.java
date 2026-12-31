@@ -4,6 +4,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.example.base.AmazonBaseClass;
 import org.example.page_object.AmazonProductPage;
+import org.openqa.selenium.JavascriptExecutor;
 import org.testng.Assert;
 
 public class AmazonProductPageSteps {
@@ -12,12 +13,9 @@ public class AmazonProductPageSteps {
     
     @Then("I should be on the product details page")
     public void i_should_be_on_the_product_details_page() {
-        // Wait a moment for the new window to fully load
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+        // Wait for the new window to fully load
+        AmazonBaseClass.getWait().until(d ->
+                "complete".equals(((JavascriptExecutor) d).executeScript("return document.readyState")));
         
         amazonProductPage = new AmazonProductPage(AmazonBaseClass.getDriver());
         

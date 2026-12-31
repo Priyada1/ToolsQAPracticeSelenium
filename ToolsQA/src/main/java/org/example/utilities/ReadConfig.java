@@ -13,7 +13,7 @@ import java.util.Properties;
 public class ReadConfig {
 
     Properties prop;
-    String path = "/Users/chakrapanipriyadarshi/Desktop/Web-Automation-March-2025/ToolsQAPracticeSelenium/ToolsQA/config/config.properties";
+    String path = "config/config.properties";
     public ReadConfig() {
         try {
             prop = new Properties();

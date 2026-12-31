@@ -7,7 +7,6 @@ import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.Assert;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -44,10 +43,14 @@ public class WidgetsPage {
     public WebElement oldSelectMenu;
 
     public void clickOnWidgetsSection() {
-        widgets.click();
+        // Clicking an open menu closes it, so click only when it is closed
+        if (!selectMenu.isDisplayed()) {
+            widgets.click();
+        }
+        explicitWait.until(ExpectedConditions.visibilityOf(selectMenu));
     }
 
-    public void clickOnSelectMenuAndValidatePage() {
+    public void clickOnSelectMenu() {
         JavascriptExecutor js = (JavascriptExecutor) driver;
         By selectMenuLocator = By.xpath("//span[@class ='text' and text()='Select Menu']");
         
@@ -65,13 +68,6 @@ public class WidgetsPage {
         
         // Scroll the element into view using JavaScript
         js.executeScript("arguments[0].scrollIntoView({behavior: 'auto', block: 'center', inline: 'center'});", element);
-        
-        // Wait a bit for scroll animation
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
         
         // Try to wait for visibility, but if it fails, use JavaScript click
         try {
@@ -92,15 +88,17 @@ public class WidgetsPage {
             js.executeScript("arguments[0].click();", element);
         }
         
-        // Wait for the page to load and validate
-        explicitWait.until(ExpectedConditions.visibilityOf(selectMenuHeading));
-        Assert.assertTrue(selectMenuHeading.isDisplayed());
-        Assert.assertEquals(selectMenuHeading.getText().trim(), "Select Menu");
+    }
+
+    public String getSelectMenuHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(selectMenuHeading)).getText().trim();
     }
 
     public void clickOnSelectOptionsAndPickValueFromDropDown() {
         selectOptions.click();
-        WebElement element = driver.findElement(By.xpath("//div[@class =' css-26l3qy-menu']/descendant::div[2]/child::div[2]/div[1]"));
+        // The css-... class names change with every site build, so use the option id instead
+        WebElement element = explicitWait.until(ExpectedConditions.elementToBeClickable(
+                By.xpath("(//div[@id='withOptGroup']//div[contains(@id,'-option-')])[1]")));
         element.click();
 
     }
@@ -133,12 +131,12 @@ public class WidgetsPage {
     private WebElement sliderHeading;
 
 
-    public void clickOnSliderPageAndValidate(){
-
+    public void clickOnSliderPage() {
         slider.click();
-        Assert.assertTrue(sliderHeading.isDisplayed());
-        Assert.assertEquals(sliderHeading.getText().trim(),"Slider");
+    }
 
+    public String getSliderHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(sliderHeading)).getText().trim();
     }
 
     public void moveSliderAndValidateSliderValue(){
@@ -182,7 +180,7 @@ public class WidgetsPage {
     @FindBy(id = "datePickerMonthYearInput")
     private WebElement datePickerInput;
 
-    public void clickOnDatePickerPageAndValidate() {
+    public void clickOnDatePickerPage() {
         JavascriptExecutor js = (JavascriptExecutor) driver;
         By datePickerLocator = By.xpath("//span[@class ='text' and text()='Date Picker']");
         
@@ -200,13 +198,6 @@ public class WidgetsPage {
         // Scroll the element into view using JavaScript
         js.executeScript("arguments[0].scrollIntoView({behavior: 'auto', block: 'center', inline: 'center'});", element);
         
-        // Wait a bit for scroll animation
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-        
         // Try to wait for visibility, but if it fails, use JavaScript click
         try {
             WebDriverWait longerWait = new WebDriverWait(driver, Duration.ofSeconds(15));
@@ -223,10 +214,10 @@ public class WidgetsPage {
             js.executeScript("arguments[0].click();", element);
         }
         
-        // Wait for the page to load and validate
-        explicitWait.until(ExpectedConditions.visibilityOf(datePickerHeading));
-        Assert.assertTrue(datePickerHeading.isDisplayed());
-        Assert.assertEquals(datePickerHeading.getText().trim(), "Date Picker");
+    }
+
+    public String getDatePickerHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(datePickerHeading)).getText().trim();
     }
 
     public void selectTodaysDate() {
@@ -243,12 +234,8 @@ public class WidgetsPage {
         explicitWait.until(ExpectedConditions.elementToBeClickable(datePickerInput));
         datePickerInput.click();
         
-        // Wait a bit for calendar to open
-        try {
-            Thread.sleep(1500);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        // Wait for the calendar to open
+        explicitWait.until(ExpectedConditions.visibilityOfElementLocated(By.className("react-datepicker-popper")));
         
         JavascriptExecutor js = (JavascriptExecutor) driver;
         
@@ -315,8 +302,10 @@ public class WidgetsPage {
         }
 
         explicitWait.until(ExpectedConditions.urlContains("/menu"));
-        explicitWait.until(ExpectedConditions.visibilityOf(menuHeading));
-        Assert.assertEquals(menuHeading.getText().trim(), "Menu");
+    }
+
+    public String getMenuHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(menuHeading)).getText().trim();
     }
 
     /**

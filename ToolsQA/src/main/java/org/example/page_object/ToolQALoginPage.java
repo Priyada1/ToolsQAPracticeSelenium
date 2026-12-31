@@ -7,7 +7,6 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.Assert;
 
 import java.time.Duration;
 
@@ -19,7 +18,7 @@ public class ToolQALoginPage {
     public ToolQALoginPage(WebDriver driver) {
         this.driver = driver;
         PageFactory.initElements(driver, this);
-        wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     @FindBy(id = "userName")
@@ -51,28 +50,31 @@ public class ToolQALoginPage {
         this.password.sendKeys(password);
     }
 
-    public void clickLoginBtn() throws InterruptedException {
-        Thread.sleep(2000);
+    public void clickLoginBtn() {
         WebElement loginbtn = wait.until(ExpectedConditions.elementToBeClickable(this.login));
         JavascriptExecutor js =(JavascriptExecutor) driver;   //blocking add sometime
         js.executeScript("arguments[0].click();",loginbtn);
        // loginbtn.click();
     }
 
+    // The site opens the profile page after a successful login
+    public void waitUntilLoggedIn() {
+        wait.until(ExpectedConditions.urlContains("/profile"));
+    }
+
     public void clickNewUser() {
         this.newUser.click();
     }
 
-    public void validateLoginPage() {
-        Assert.assertTrue(this.loginText.isDisplayed());
-        System.out.println("login page text: " + this.loginText.getText());
-        Assert.assertTrue(this.loginText.getText().trim().equalsIgnoreCase("Login"));
+    public String getLoginHeading() {
+        return wait.until(ExpectedConditions.visibilityOf(loginText)).getText().trim();
     }
 
-    public void validateLoginPageWelcome() {
-        Assert.assertTrue(this.welcome.isDisplayed());
-        Assert.assertTrue(this.loginBookStore.isDisplayed());
-        Assert.assertEquals(this.welcome.getText().trim(), "Welcome,");
-        Assert.assertEquals(this.loginBookStore.getText().trim(), "Login in Book Store");
+    public String getWelcomeText() {
+        return wait.until(ExpectedConditions.visibilityOf(welcome)).getText().trim();
+    }
+
+    public String getLoginSubHeading() {
+        return wait.until(ExpectedConditions.visibilityOf(loginBookStore)).getText().trim();
     }
 }

@@ -21,22 +21,23 @@ public class IteractionsTest extends BaseClass {
     ToolQALoginPage toolQALoginPage;
 
     @BeforeClass
-    public void setUP() throws InterruptedException {
+    public void setUP() {
         readConfig = new ReadConfig();
         String userName = readConfig.getUserName();
         String password = readConfig.getPassword();
         setup();
-        toolQALoginPage = new ToolQALoginPage(driver);
+        toolQALoginPage = new ToolQALoginPage(getDriver());
         toolQALoginPage.enterUsername(userName);
         toolQALoginPage.enterPassword(password);
         toolQALoginPage.clickLoginBtn();
+        toolQALoginPage.waitUntilLoggedIn();
         random = new Random();
     }
 
     @Test
     public void listValueTest(){
         System.out.println("interaction page test started");
-        iteract1 = new InteractionsPage(driver);
+        iteract1 = new InteractionsPage(getDriver());
         iteract1.clickOnInteractions();
         List<WebElement> list = iteract1.getAllListValues();
         Assert.assertTrue(list.size()>0);
@@ -49,9 +50,9 @@ public class IteractionsTest extends BaseClass {
 
     }
 
-    @AfterClass
+    @AfterClass(alwaysRun = true)
     public void cleanUp() {
-        driver.quit();
+        tearDown();
     }
 
 

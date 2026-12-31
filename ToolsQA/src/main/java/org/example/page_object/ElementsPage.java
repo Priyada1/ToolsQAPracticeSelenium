@@ -9,7 +9,6 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.Assert;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -59,20 +58,11 @@ public class ElementsPage {
     @FindBy(xpath = "//h1[@class='text-center' and text() ='Check Box']")
     private WebElement checkBoxHeading;
 
-    @FindBy(css = "#tree-node > div > button.rct-option.rct-option-expand-all")
-    private WebElement expandPlusSign;
-
-    @FindBy(css = "#tree-node > div > button.rct-option rct-option-collapse-all")
-    private WebElement minimizeMinusSign;
-
-    @FindBy(xpath = "//input[@id='tree-node-desktop' and @type= 'checkbox']")
-    private WebElement desktopChkbox;
-
-    @FindBy(xpath = "//span[@class='rct-title' and text() ='React']")
-    private WebElement reactCheckBox;
+    @FindBy(id = "result")
+    private WebElement checkBoxResult;
 
     // Radio bUtton
-    @FindBy(xpath = "//li[@id='item-2']/span[text()='Radio Button']")
+    @FindBy(xpath = "//span[@class='text' and text()='Radio Button']")
     private WebElement radioButtonPage;
 
     @FindBy(xpath = "//h1[@class='text-center' and text() ='Radio Button']")
@@ -86,16 +76,19 @@ public class ElementsPage {
 
     //Element method
     public void clickOnElements() {
-        elements.click();
+        // Clicking an open menu closes it, so click only when it is closed
+        if (!textBox.isDisplayed()) {
+            elements.click();
+        }
+        explicitWait.until(ExpectedConditions.visibilityOf(textBox));
     }
 
     public void clickOnTextBox() {
         textBox.click();
     }
 
-    public void validateTextPage() {
-        Assert.assertTrue(headingTextBox.isDisplayed(), "text box is not displaying");
-        Assert.assertEquals(headingTextBox.getText().trim(), "Text Box", "textBox heading is not matching");
+    public String getTextBoxHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(headingTextBox)).getText().trim();
     }
 
     public void enterFullName(String fullName) {
@@ -124,42 +117,51 @@ public class ElementsPage {
 
     // CheckBox Methods
 
-    public void clickOnCheckBoxPageAndValidateHeading() {
+    public void clickOnCheckBoxPage() {
         checkBoxPage.click();
-        Assert.assertTrue(checkBoxHeading.isDisplayed(), "CheckBox heading is not displaying");
-        Assert.assertEquals(checkBoxHeading.getText().trim(), "Check Box");
     }
 
-    public void selectCheckBox() {
+    public String getCheckBoxHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(checkBoxHeading)).getText().trim();
+    }
 
-        expandPlusSign.click();
-        JavascriptExecutor je = (JavascriptExecutor) driver;
-        je.executeScript("arguments[0].click();", desktopChkbox);
-        //desktopChkbox.click();
-        reactCheckBox.click();
+    // Opens the folders on the way (e.g. "Home", "Documents") and then selects the check box
+    public void selectCheckBox(String name, String... parentFolders) {
+        for (String folder : parentFolders) {
+            driver.findElement(By.xpath("//span[@class='rc-tree-title' and text()='" + folder + "']"
+                    + "/ancestor::div[@role='treeitem']/span[contains(@class,'rc-tree-switcher')]")).click();
+        }
+        WebElement checkBox = explicitWait.until(ExpectedConditions.elementToBeClickable(
+                By.xpath("//span[@role='checkbox' and @aria-label='Select " + name + "']")));
+        checkBox.click();
+    }
+
+    public String getCheckBoxResult() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(checkBoxResult)).getText();
     }
 
     // Radio Buttton Methods
-    public void selectRadioButtonPageAndValidateHeading() {
+    public void clickOnRadioButtonPage() {
         radioButtonPage.click();
-        Assert.assertTrue(radioButtonHeading.isDisplayed());
-        Assert.assertEquals(radioButtonHeading.getText().trim(), "Radio Button");
     }
 
-    public void selectedRadioButtonValue(String input) {
+    public String getRadioButtonHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(radioButtonHeading)).getText().trim();
+    }
 
-        System.out.println("xpath->>>   "+"//label[text()='" + input + "']");
+    public void selectRadioButton(String input) {
         WebElement element = driver.findElement(By.xpath("//label[text()='" + input + "']"));
         explicitWait.until(ExpectedConditions.elementToBeClickable(element));
         element.click();
-        Assert.assertEquals(selectedRadioButtonValue.getText().trim(),input);
+    }
 
-
+    public String getSelectedRadioButtonValue() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(selectedRadioButtonValue)).getText().trim();
     }
 
     // Web Table
 
-    @FindBy(xpath = "//li[@id='item-3']/span[text()='Web Tables']")
+    @FindBy(xpath = "//span[@class='text' and text()='Web Tables']")
     private WebElement webTablePage;
 
     @FindBy(id = "addNewRecordButton")
@@ -189,11 +191,12 @@ public class ElementsPage {
     @FindBy(xpath = "//h1[@class='text-center' and text() ='Web Tables']")
     private WebElement webTableHeading;
 
-    public void selectWebTablePageAndValidate(){
-
+    public void clickOnWebTablePage() {
         webTablePage.click();
-        Assert.assertEquals(webTableHeading.getText().trim(),"Web Tables");
+    }
 
+    public String getWebTableHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(webTableHeading)).getText().trim();
     }
 
     public void addValuesToWebTable(List<String> input){
@@ -209,46 +212,23 @@ public class ElementsPage {
         System.out.println("List value added inside Web Table");
     }
 
-    public void validateWebTable(List<String> output)
-    {
-        WebElement table = explicitWait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//div[@class='rt-table']")));
-        // Locate the first data row (excluding header and padding rows)
-        WebElement dataRow = table.findElement(By.xpath("//div[@class='rt-tbody']/div[@class='rt-tr-group'][4]/div[contains(@class,'rt-tr') and not(contains(@class, '-padRow'))]"));
-
-        List<WebElement> elementList = dataRow.findElements(By.xpath("./div[@role='gridcell']"));
+    // Column order in the table: First Name, Last Name, Age, Email, Salary, Department
+    public List<String> getWebTableRow(String firstNameInRow) {
+        WebElement row = explicitWait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.xpath("//table//tbody/tr[td[1][text()='" + firstNameInRow + "']]")));
+        List<String> values = new ArrayList<>();
         /*
-        By.xpath("./div[@role='gridcell']"): This is the XPath used to find the data cells.
-./: This is crucial. It means "search within the current context node" (which is dataRow in this case). This ensures that we only find the cells within the selected row, and not cells anywhere else on the page.
-div[@role='gridcell']: This selects all div elements that have the role attribute equal to "gridcell". Based on the HTML you provided, these are the individual data cells within the table row.
+        "./td" starts with a dot, so it searches only inside this row and not in the whole page.
          */
-        List<String> actualValue = new ArrayList<>();
-        if(!elementList.isEmpty())
-        {
-            for(WebElement a: elementList){
-                actualValue.add(a.getText());
-            }
-           // actualValue.removeLast();
-
-            // Validation
-            //Assert.assertEquals(actualValue,output,"Web table values do not match expected values.");
-            Assert.assertEquals(actualValue.get(0).trim(), output.get(0).trim(), "Web table values do not match expected values.");
-            Assert.assertEquals(actualValue.get(1).trim(), output.get(1).trim(), "Web table values do not match expected values.");
-            Assert.assertEquals(actualValue.get(3).trim(), output.get(2).trim(), "Web table values do not match expected values.");
-            Assert.assertEquals(actualValue.get(2).trim(), output.get(3).trim(), "Web table values do not match expected values.");
-            Assert.assertEquals(actualValue.get(4).trim(),output.get(4).trim(),"Web table values do not match expected values.");
-
+        for (WebElement cell : row.findElements(By.xpath("./td"))) {
+            values.add(cell.getText().trim());
         }
-        else{
-
-            System.out.println("Value is not added Inside Web Table");
-
-        }
-
+        return values;
     }
 
     //Button Page
 
-    @FindBy(xpath = "//li[@id='item-4']/span[text()='Buttons']")
+    @FindBy(xpath = "//span[@class='text' and text()='Buttons']")
     private WebElement buttonPage;
 
     @FindBy(xpath = "//h1[@class='text-center' and text() ='Buttons']")
@@ -264,37 +244,43 @@ div[@role='gridcell']: This selects all div elements that have the role attribut
     private WebElement ClickMeBtn;
 
 
+    @FindBy(id ="doubleClickMessage")
+    private WebElement doubleClickMessage;
+
+    @FindBy(id ="rightClickMessage")
+    private WebElement rightClickMessage;
+
     @FindBy(id ="dynamicClickMessage")
     private WebElement dynamicClickMessage;
 
 
-    public void selectButtonPageAndValidateHeader()
-    {
+    public void clickOnButtonPage() {
         explicitWait.until(ExpectedConditions.elementToBeClickable(buttonPage));
         buttonPage.click();
-        Assert.assertTrue(buttonPageHeading.isDisplayed());
     }
 
-    public void validateAllButtons(){
-        try {
-            Actions act = new Actions(driver);
-            act.doubleClick(doubleClickButton).perform();
-            Assert.assertEquals(dynamicClickMessage.getText().trim(),"You have done a double click");
-            act.contextClick(rightClickBtn).perform();
-
-            act.click();
-            Assert.assertEquals(dynamicClickMessage.getText().trim(),"You have done a dynamic click");
-
-
-        } catch (Exception e) {
-            System.out.println("An error occurred: " + e.getMessage());
-        }
+    public String getButtonPageHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(buttonPageHeading)).getText().trim();
     }
 
+    public String doubleClickAndGetMessage() {
+        new Actions(driver).doubleClick(doubleClickButton).perform();
+        return explicitWait.until(ExpectedConditions.visibilityOf(doubleClickMessage)).getText().trim();
+    }
+
+    public String rightClickAndGetMessage() {
+        new Actions(driver).contextClick(rightClickBtn).perform();
+        return explicitWait.until(ExpectedConditions.visibilityOf(rightClickMessage)).getText().trim();
+    }
+
+    public String clickAndGetMessage() {
+        ClickMeBtn.click();
+        return explicitWait.until(ExpectedConditions.visibilityOf(dynamicClickMessage)).getText().trim();
+    }
 
     //Link Page
 
-    @FindBy(xpath = "//li[@id='item-5']/span[text()='Links']")
+    @FindBy(xpath = "//span[@class='text' and text()='Links']")
     private WebElement linkPage;
 
     @FindBy(xpath = "//h1[@class='text-center' and text() ='Links']")
@@ -312,38 +298,36 @@ div[@role='gridcell']: This selects all div elements that have the role attribut
     @FindBy(xpath ="//p[@id ='linkResponse']")
     private WebElement linkResponse;
 
-    public void clickOnLinksAndValidateLinksPage(){
+    public void clickOnLinksPage() {
         linkPage.click();
-        Assert.assertTrue(linkPageHeading.isDisplayed(),"Heading is not Visible");
-        Assert.assertEquals(linkPageHeading.getText().trim(),"Links");
     }
 
-    public void validateLinksResponseWhichIsPresentInsideLinkPage() throws InterruptedException {
+    public String getLinksHeading() {
+        return explicitWait.until(ExpectedConditions.visibilityOf(linkPageHeading)).getText().trim();
+    }
 
-       // List<String> links = new ArrayList<>();
-        List<WebElement> linkElement = driver.findElements(By.xpath("//div[@id ='linkWrapper']/p/a"));
+    // Clicks every link that calls an API and returns the message shown for each one
+    public List<String> clickApiLinksAndGetResponses() {
         JavascriptExecutor js = (JavascriptExecutor) driver;
         js.executeScript("window.scrollTo(0, document.body.scrollHeight)");
-        System.out.println("Page scrolled to the bottom.");
 
-        if(!linkElement.isEmpty()){
-            for(WebElement l :linkElement){
-                 if(!l.getDomAttribute("href").equals(simpleLink.getDomAttribute("href")) && !l.getDomAttribute("href").equals(dynamicLink.getDomAttribute("href")))
-                 {
-                     System.out.println(">>>>>>>>"+l.getText());
-                    // if(!l.getText().equals("Bad Request")) { //BAD Request are failing Not sure
-                         l.click();
-                        // Thread.sleep(3000);
-                    // }
-                     //driver.findElement(By.xpath("//p[@id ='linkResponse']"));
-                     WebElement response = explicitWait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//p[@id ='linkResponse']")));
-                     System.out.println("link response: "+response.getText());
-                     Assert.assertTrue(response.getText().contains("Link has responded with staus"));
-                    // break;
-                 }
+        List<String> responses = new ArrayList<>();
+        By responseLocator = By.id("linkResponse");
+        String previousResponse = "";
+        for (WebElement link : driver.findElements(By.xpath("//div[@id ='linkWrapper']/p/a"))) {
+            String href = link.getDomAttribute("href");
+            // Home links open a new tab and do not show a response
+            if (href.equals(simpleLink.getDomAttribute("href")) || href.equals(dynamicLink.getDomAttribute("href"))) {
+                continue;
             }
+            link.click();
+            // Wait for the new message, not the one from the previous link
+            String oldText = previousResponse;
+            explicitWait.until(d -> !d.findElement(responseLocator).getText().equals(oldText));
+            previousResponse = driver.findElement(responseLocator).getText();
+            responses.add(previousResponse);
         }
-
+        return responses;
     }
 
     public List<String> findAllLinks(){
@@ -367,38 +351,22 @@ div[@role='gridcell']: This selects all div elements that have the role attribut
         return dynamicLink.getDomAttribute("href");
     }
 
-    public void validateSimpleLinkResponseInOtherTab(){
-
-        String originalWindow= driver.getWindowHandle();
-        System.out.println("originalWindow: "+originalWindow);
+    // Opens the Home link in a new tab, reads its URL, closes it and comes back
+    public String openSimpleLinkAndGetUrl() {
+        String originalWindow = driver.getWindowHandle();
         simpleLink.click();
-        //Get All Window Handles
-        Set<String> allWindows = driver.getWindowHandles();
-        for(String s: allWindows)
-        {
-            if(!s.equals(originalWindow)){
-                driver.switchTo().window(s);
-                System.out.println("new tab Window: "+s);
-                String url= driver.getCurrentUrl();
-                Assert.assertEquals(url,"https://demoqa.com/");
-                driver.close();
-                driver.switchTo().window(originalWindow);
+        explicitWait.until(ExpectedConditions.numberOfWindowsToBe(2));
 
-               // break;
+        for (String window : driver.getWindowHandles()) {
+            if (!window.equals(originalWindow)) {
+                driver.switchTo().window(window);
+                break;
             }
         }
-        String url2= driver.getCurrentUrl();
-        System.out.println(url2);
-        Assert.assertEquals(url2,"https://demoqa.com/links");
-
-
-
+        explicitWait.until(ExpectedConditions.not(ExpectedConditions.urlToBe("about:blank")));
+        String url = driver.getCurrentUrl();
+        driver.close();
+        driver.switchTo().window(originalWindow);
+        return url;
     }
-
-
-
-
-
-
-
 }
