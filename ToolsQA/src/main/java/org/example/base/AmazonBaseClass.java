@@ -20,12 +20,11 @@ public class AmazonBaseClass {
     private static final int implicitWait = AmazonConfigReader.getImplicitWait();
     private static final int pageLoadTimeout = AmazonConfigReader.getPageLoadTimeout();
 
-    public static WebDriver driver;
-    public static WebDriverWait wait;
     public static Logger logger = Logger.getLogger(AmazonBaseClass.class.getName());
 
     public static void setup() {
         logger.info("Setting up Amazon test environment");
+        WebDriver driver;
         
         // Launch browser
         switch (browser.toLowerCase()) {
@@ -50,15 +49,15 @@ public class AmazonBaseClass {
                 throw new IllegalArgumentException("Unsupported browser: " + browser);
         }
 
+        // Keep this browser for the current thread only
+        DriverManager.setDriver(driver);
+
         // Configure driver
         driver.manage().window().maximize();
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(implicitWait));
         driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(pageLoadTimeout));
         driver.manage().timeouts().scriptTimeout(Duration.ofSeconds(30));
         
-        // Initialize WebDriverWait
-        wait = new WebDriverWait(driver, Duration.ofSeconds(timeout));
-
         // Navigate to Amazon with retry mechanism
         int maxRetries = 3;
         for (int i = 0; i < maxRetries; i++) {
@@ -82,19 +81,18 @@ public class AmazonBaseClass {
     }
 
     public static void tearDown() {
-        if (driver != null) {
+        if (getDriver() != null) {
             logger.info("Closing Amazon test environment");
-            driver.quit();
-            driver = null;
+            DriverManager.quitDriver();
         }
     }
 
     public static WebDriver getDriver() {
-        return driver;
+        return DriverManager.getDriver();
     }
 
     public static WebDriverWait getWait() {
-        return wait;
+        return new WebDriverWait(getDriver(), Duration.ofSeconds(timeout));
     }
 
     public static String getAmazonUrl() {

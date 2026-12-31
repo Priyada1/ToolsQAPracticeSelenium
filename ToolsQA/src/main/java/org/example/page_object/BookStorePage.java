@@ -6,7 +6,6 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.Assert;
 
 import java.io.IOException;
 import java.net.HttpURLConnection;
@@ -25,7 +24,7 @@ public class BookStorePage {
         wait = new WebDriverWait(driver, Duration.ofSeconds(5));
     }
 
-    @FindBy(xpath = "//li[@id='item-2']/span[contains(text(),'Book Store')]")
+    @FindBy(xpath = "//span[@class='text' and text()='Book Store']")
     private WebElement bookStore;
 
     @FindBy(id = "searchBox")
@@ -35,9 +34,8 @@ public class BookStorePage {
     private List<WebElement> bookLinks;
 
 
-    public void validateBookStorePage(){
-        Assert.assertTrue(bookStore.isDisplayed(),"book store is not displayed");
-        Assert.assertEquals(bookStore.getText().trim(),"Book Store");
+    public String getBookStoreMenuText() {
+        return wait.until(ExpectedConditions.visibilityOf(bookStore)).getText().trim();
     }
 
     public void clickBookStore(){

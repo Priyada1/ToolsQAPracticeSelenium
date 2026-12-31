@@ -4,6 +4,7 @@ import org.example.base.BaseClass;
 import org.example.page_object.AlertsFramesWindowPage;
 import org.example.page_object.ToolQALoginPage;
 import org.example.utilities.ReadConfig;
+import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
@@ -17,36 +18,42 @@ public class ToolsQaAlertFrameWindowTest extends BaseClass {
     ToolQALoginPage loginPage;
     AlertsFramesWindowPage alertsFramesWindowPage;
     @BeforeClass
-    public void setUp() throws InterruptedException {
+    public void setUp() {
         config = new ReadConfig();
         userName = config.getUserName();
         password = config.getPassword();
         setup();
-        loginPage = new ToolQALoginPage(driver);
+        loginPage = new ToolQALoginPage(getDriver());
         loginPage.enterUsername(userName);
         loginPage.enterPassword(password);
         loginPage.clickLoginBtn();
+        loginPage.waitUntilLoggedIn();
     }
 
 
     @Test(invocationCount = 1,enabled = true,invocationTimeOut = 10000)
     public void validateAlerts(){
         System.out.println("Alerts test started ");
-        alertsFramesWindowPage = new AlertsFramesWindowPage(driver);
+        alertsFramesWindowPage = new AlertsFramesWindowPage(getDriver());
         alertsFramesWindowPage.selectAlertsFrameWindow();
-        alertsFramesWindowPage.selectAlertsAndValidateAlertsPage();
+        alertsFramesWindowPage.clickOnAlerts();
+        Assert.assertEquals(alertsFramesWindowPage.getAlertsHeading(), "Alerts");
         alertsFramesWindowPage.validateNormalAlertButton();
-        alertsFramesWindowPage.validateConfirmAlert();
-        alertsFramesWindowPage.validatePromptAlert();
+        Assert.assertEquals(alertsFramesWindowPage.acceptConfirmAlert(), "You selected Ok");
+        Assert.assertEquals(alertsFramesWindowPage.dismissConfirmAlert(), "You selected Cancel");
+        Assert.assertEquals(alertsFramesWindowPage.enterNameInPromptAlert("Sachin"), "You entered Sachin");
     }
 
     @Test
     public void validatedNestedFrames(){
         System.out.println("Frame test started ");
-        alertsFramesWindowPage = new AlertsFramesWindowPage(driver);
+        alertsFramesWindowPage = new AlertsFramesWindowPage(getDriver());
         alertsFramesWindowPage.selectAlertsFrameWindow();
-        alertsFramesWindowPage.clickOnNestedFrameAndValidateHeading();
-        alertsFramesWindowPage.validateInnerFrame();
+        alertsFramesWindowPage.clickOnNestedFrames();
+        Assert.assertEquals(alertsFramesWindowPage.getNestedFramesHeading(), "Nested Frames");
+        Assert.assertTrue(alertsFramesWindowPage.getNestedFramesDescription().startsWith("Sample Nested Iframe page."));
+        Assert.assertEquals(alertsFramesWindowPage.getParentFrameText(), "Parent frame");
+        Assert.assertEquals(alertsFramesWindowPage.getChildFrameText(), "Child Iframe");
     }
 
     // TO DO Browser Windows
@@ -54,9 +61,9 @@ public class ToolsQaAlertFrameWindowTest extends BaseClass {
     // TO DOModal Dialogue
 
 
-   @AfterClass
+   @AfterClass(alwaysRun = true)
     public void clean()
    {
-       driver.quit();
+       tearDown();
    }
 }

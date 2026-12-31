@@ -3,11 +3,15 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
+
+import java.time.Duration;
 
 public class SeleniumLocatorTest {
     WebDriver driver;
@@ -22,8 +26,9 @@ public class SeleniumLocatorTest {
 
 
     @Test
-    public void testByLocator_ID() throws InterruptedException {
+    public void testByLocator_ID() {
         System.out.println("Test By Locator ID");
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         JavascriptExecutor js = (JavascriptExecutor) driver; // for hidden element we use JavascriptExecutor
         driver.get("https://demoqa.com/automation-practice-form");
         driver.findElement(By.id("firstName")).sendKeys("Chakrapani");
@@ -61,8 +66,7 @@ public class SeleniumLocatorTest {
         driver.findElement(By.id("currentAddress")).sendKeys("Bangalore");
         WebElement dropdownPlaceholder = driver.findElement(By.id("state"));
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", dropdownPlaceholder);
-        Thread.sleep(1000);
-        dropdownPlaceholder.click();
+        wait.until(ExpectedConditions.elementToBeClickable(dropdownPlaceholder)).click();
         // Select dropdown value
         WebElement value = driver.findElement(By.xpath("//div[text()='Rajasthan']"));
         value.click();
@@ -77,8 +81,7 @@ If an ad iframe is causing issues:
         //select city
         WebElement city = driver.findElement(By.id("city"));
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", city);
-        Thread.sleep(1000);
-        city.click();
+        wait.until(ExpectedConditions.elementToBeClickable(city)).click();
         driver.findElement(By.xpath("//div[text()='Jaipur']")).click();
 
         driver.findElement(By.id("submit")).click();

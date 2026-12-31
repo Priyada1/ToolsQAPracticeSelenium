@@ -22,23 +22,25 @@ public class ToolsQAWidgetsMenuTest extends BaseClass {
 
 
     @BeforeClass
-    public void setUpMenuClass() throws InterruptedException {
+    public void setUpMenuClass() {
         config = new ReadConfig();
         userName = config.getUserName();
         password = config.getPassword();
         setup();
-        loginPage = new ToolQALoginPage(driver);
+        loginPage = new ToolQALoginPage(getDriver());
         loginPage.enterUsername(userName);
         loginPage.enterPassword(password);
         loginPage.clickLoginBtn();
+        loginPage.waitUntilLoggedIn();
     }
 
     @Test
     public void testMenu() {
         System.out.println("menu Started-----");
-        widgetsPage = new WidgetsPage(driver);
+        widgetsPage = new WidgetsPage(getDriver());
         widgetsPage.clickOnWidgetsSection();
         widgetsPage.clickOnMenu();
+        Assert.assertEquals(widgetsPage.getMenuHeading(), "Menu");
     }
 
     @Test(dependsOnMethods = "testMenu")
@@ -72,10 +74,8 @@ public class ToolsQAWidgetsMenuTest extends BaseClass {
         Assert.assertEquals(subSubItems, List.of("Sub Sub Item 1", "Sub Sub Item 2"));
     }
 
-    @AfterClass
+    @AfterClass(alwaysRun = true)
     public void cleanUp() {
-        if (driver != null) {
-            driver.quit();
-        }
+        tearDown();
     }
 }

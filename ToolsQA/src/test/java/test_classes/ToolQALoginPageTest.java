@@ -5,6 +5,7 @@ import org.example.page_object.BookStorePage;
 import org.example.page_object.ToolQALoginPage;
 import org.example.page_object.ToolsQAProfilePage;
 import org.example.utilities.ReadConfig;
+import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
@@ -26,23 +27,24 @@ BookStorePage bookStorePage;
     }
 
     @Test
-    public void loginTest() throws InterruptedException {
-         Thread.sleep(2000);
-        loginPage = new ToolQALoginPage(driver);
-        loginPage.validateLoginPage();
-        loginPage.validateLoginPageWelcome();
+    public void loginTest() {
+        loginPage = new ToolQALoginPage(getDriver());
+        Assert.assertEquals(loginPage.getLoginHeading(), "Login");
+        Assert.assertEquals(loginPage.getWelcomeText(), "Welcome,");
+        Assert.assertEquals(loginPage.getLoginSubHeading(), "Login in Book Store");
         loginPage.enterUsername(userName);
         loginPage.enterPassword(password);
         loginPage.clickLoginBtn();
+        loginPage.waitUntilLoggedIn();
 
-        Thread.sleep(3000);
-        profilePage = new ToolsQAProfilePage(driver);
-        profilePage.validateProfileText();
-        profilePage.validateLoggedInUserDetails(userName);
+        profilePage = new ToolsQAProfilePage(getDriver());
+        Assert.assertEquals(profilePage.getLoggedInUserName(), userName);
+        Assert.assertTrue(profilePage.isUserNameLabelDisplayed(), "User name label is not displayed");
+        Assert.assertTrue(profilePage.isProfileMenuDisplayed(), "Profile menu is not displayed");
         profilePage.clickOnBookStore();
 
-        bookStorePage = new BookStorePage(driver);
-        bookStorePage.validateBookStorePage();
+        bookStorePage = new BookStorePage(getDriver());
+        Assert.assertEquals(bookStorePage.getBookStoreMenuText(), "Book Store");
        // bookStorePage.clickBookStore();
         bookStorePage.searchBookInsideBookStore("JavaScript");
         bookStorePage.validateBrokenLinkForBook();
@@ -54,7 +56,7 @@ BookStorePage bookStorePage;
 
 
 
-    @AfterClass
+    @AfterClass(alwaysRun = true)
     public void tearDownClass() {
         tearDown();
     }

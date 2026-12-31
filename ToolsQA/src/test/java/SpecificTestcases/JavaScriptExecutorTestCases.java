@@ -16,7 +16,7 @@ import java.time.Duration;
 public class JavaScriptExecutorTestCases {
 
     @Test
-    public void testScrollingPage() throws InterruptedException {
+    public void testScrollingPage() {
 
         WebDriverManager.chromedriver().setup();
         WebDriver driver = new ChromeDriver();
@@ -32,8 +32,7 @@ public class JavaScriptExecutorTestCases {
 
         je.executeScript( "window.scrollBy(0,4300)","");
         System.out.println(je.executeScript( "return window.pageYOffset;")); //4614.5
-       // Thread.sleep(3000);
-        WebDriverWait explicitWait = new WebDriverWait(driver, Duration.ofSeconds(5000));
+        WebDriverWait explicitWait = new WebDriverWait(driver, Duration.ofSeconds(10));
         explicitWait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//h2[@class='rhf-sign-in-title']")));
         WebElement element = driver.findElement(By.xpath("//h2[@class='rhf-sign-in-title']"));
         je.executeScript("arguments[0].click();",element);
@@ -42,7 +41,6 @@ public class JavaScriptExecutorTestCases {
         //
         je.executeScript("window.scrollBy(0,document.body.scrollHeight)");
         System.out.println(je.executeScript( "return window.pageYOffset;"));
-        Thread.sleep(3000);
 
         je.executeScript("window.scrollBy(0, -document.body.scrollHeight)");
         System.out.println(je.executeScript( "return window.pageYOffset;"));
